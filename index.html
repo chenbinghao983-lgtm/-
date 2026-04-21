@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>陈柄豪 — Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Cormorant+Garamond:ital,wght@1,300;1,400&family=Noto+Sans+SC:wght@300;400;500;700&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet" />
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/@studio-freight/lenis@1.0.34/dist/lenis.min.js"></script>
+
+  <style>
+    /* ── RESET ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: auto; scrollbar-width: none; -ms-overflow-style: none; }
+    ::-webkit-scrollbar { display: none; width: 0; background: transparent; }
+
+    /* ── 全局平滑过渡 ── */
+    body {
+      background: #f7f6f2; color: #111;
+      font-family: 'Noto Sans SC', -apple-system, sans-serif;
+      overflow-x: hidden; cursor: none;
+      transition: background 0.8s cubic-bezier(0.16,1,0.3,1), color 0.8s cubic-bezier(0.16,1,0.3,1);
+    }
+    a { text-decoration: none; color: inherit; }
+
+    /* ── DOT GRID ── */
+    body::before, body::after {
+      content: ''; position: fixed; inset: 0; background-size: 32px 32px; pointer-events: none; z-index: 0; transition: opacity 0.8s;
+    }
+    body::before { background-image: radial-gradient(circle, rgba(0,0,0,0.12) 1px, transparent 1px); opacity: 1; }
+    body::after { background-image: radial-gradient(circle, rgba(255,255,255,0.08) 1px, transparent 1px); opacity: 0; }
+
+    /* ── 极光氛围背景 ── */
+    .aurora-bg {
+      position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0;
+      background: radial-gradient(circle 800px at 20% 30%, rgba(65, 88, 208, 0.15), transparent 60%), radial-gradient(circle 800px at 80% 70%, rgba(200, 80, 192, 0.12), transparent 60%);
+      transition: opacity 1s; filter: blur(40px);
+    }
+    
+    /* ── 极夜氛围聚光灯 (修复：亮度与色调微调到最佳舒适区 20%) ── */
+    .spotlight {
+      position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0;
+      background: radial-gradient(circle 800px at var(--x, 50vw) var(--y, 50vh), rgba(180, 210, 255, 0.20) 0%, rgba(180, 210, 255, 0.08) 40%, transparent 80%);
+      transition: opacity 0.8s;
+    }
+
+    /* ── 自定义极简滚动条 ── */
+    .custom-scrollbar { position: fixed; top: 0; right: 0; width: 3px; height: 100vh; background: transparent; z-index: 99990; pointer-events: none; }
+    .scroll-thumb { width: 100%; height: 0%; background: #111; transition: background 0.8s; }
+
+    /* ══════════════════════════════
+       DARK MODE CLASSES 
+    ══════════════════════════════ */
+    body.dark-mode { background: #0a0a0c; color: #f7f6f2; }
+    body.dark-mode::before { opacity: 0; }
+    body.dark-mode::after { opacity: 1; }
+    body.dark-mode .aurora-bg { opacity: 1; } 
+    body.dark-mode .spotlight { opacity: 1; } 
+    body.dark-mode .scroll-thumb { background: #f7f6f2; } 
+    body.dark-mode .nav-logo { color: #f7f6f2; }
+    body.dark-mode .nav-center a { color: #aaa; }
+    body.dark-mode .nav-center a:hover, body.dark-mode .nav-center a.active { color: #111; background: #f7f6f2; }
+    body.dark-mode .nav-right { color: #888; }
+    body.dark-mode .section-rule { background: rgba(255,255,255,0.08); }
+    body.dark-mode .section-eyebrow { color: #888; }
+    body.dark-mode .section-eyebrow::after { background: rgba(255,255,255,0.08); }
+    body.dark-mode .proj-item { border-bottom: 1px solid rgba(255,255,255,0.08); }
+    body.dark-mode .proj-item:first-child { border-top: 1px solid rgba(255,255,255,0.08); }
+    body.dark-mode .proj-item:hover { background: rgba(255,255,255,0.03); }
+    body.dark-mode .proj-name { color: #f7f6f2; }
+    body.dark-mode .proj-desc { color: #aaa; }
+    body.dark-mode .proj-arrow { color: #f7f6f2; }
+    body.dark-mode #blob { background: #f7f6f2; }
+    body.dark-mode #blob-text { color: #111; }
+    body.dark-mode #dot { background: #f7f6f2; }
+
+    /* 暗黑模式 Bento 适配 */
+    body.dark-mode .bento-card { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); }
+    body.dark-mode .bento-card:hover { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.15); }
+    body.dark-mode .bento-title { color: #f7f6f2; }
+    body.dark-mode .bento-desc { color: #aaa; }
+    body.dark-mode .bento-tag { background: rgba(255,255,255,0.05); color: #ccc; border: 1px solid rgba(255,255,255,0.05); }
+
+    /* ══════════════════════════════
+       OPTIMIZED CURSOR
+    ══════════════════════════════ */
+    #blob { position: fixed; width: 80px; height: 80px; background: #111; border-radius: 50%; pointer-events: none; z-index: 99998; transform: translate(-50%, -50%) scale(0); opacity: 0; display: flex; align-items: center; justify-content: center; transition: transform 0.3s cubic-bezier(0.16,1,0.3,1), opacity 0.3s, background 0.8s; will-change: transform, opacity; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+    #blob.active { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    #blob-text { color: #f7f6f2; font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-align: center; pointer-events: none; text-transform: uppercase; transition: color 0.8s; }
+    #dot { position: fixed; width: 6px; height: 6px; background: #111; border-radius: 50%; pointer-events: none; z-index: 99999; transform: translate(-50%, -50%); transition: width 0.1s, height 0.1s, background 0.8s; }
+
+    /* ── 悬浮图片跟随系统 ── */
+    #hover-img-reveal { position: fixed; width: 320px; height: 220px; pointer-events: none; z-index: 9000; transform: translate(-50%, -50%) scale(0) rotate(-5deg); opacity: 0; background-size: cover; background-position: center; border-radius: 12px; transition: transform 0.5s cubic-bezier(0.16,1,0.3,1), opacity 0.4s; box-shadow: 0 20px 40px rgba(0,0,0,0.4); will-change: transform; }
+    #hover-img-reveal.show { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
+
+    /* ── TOAST ── */
+    .toast { position: fixed; top: 40px; left: 50%; transform: translate(-50%, -20px); background: #111; color: #f7f6f2; padding: 12px 24px; border-radius: 100px; font-size: 13px; font-weight: 500; z-index: 100000; opacity: 0; pointer-events: none; transition: all 0.4s cubic-bezier(0.16,1,0.3,1); box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+    /* ══════════════════════════════
+       NAVIGATION 
+    ══════════════════════════════ */
+    nav { position: fixed; top: 0; left: 0; right: 0; height: 60px; z-index: 500; display: flex; align-items: center; padding: 0 32px; mix-blend-mode: difference; color: #fff; }
+    .nav-logo { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; letter-spacing: 0.04em; flex-shrink: 0; transition: color 0.8s; cursor: none; }
+    .nav-center { flex: 1; display: flex; justify-content: center; gap: 8px; }
+    .nav-center a { font-size: 14px; font-weight: 400; color: #ddd; padding: 6px 16px; border-radius: 100px; transition: color 0.25s, background 0.8s; display: inline-block; }
+    .nav-center a:hover, .nav-center a.active { color: #fff; }
+    .nav-right { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: #aaa; flex-shrink: 0; transition: color 0.8s; display: flex; align-items: center; gap: 12px; }
+    .status-group { display: flex; align-items: center; gap: 6px; }
+    .status-dot { width: 6px; height: 6px; background-color: #2ecc71; border-radius: 50%; box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.7); animation: pulse 2s infinite; }
+    @keyframes pulse { 0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.7); } 70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(46, 204, 113, 0); } 100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(46, 204, 113, 0); } }
+    .time-display { opacity: 0.7; }
+
+    /* ══════════════════════════════
+       HERO
+    ══════════════════════════════ */
+    #hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 60px 40px 80px; position: relative; z-index: 2; }
+    .hero-title-wrap { transition: transform 0.08s linear; will-change: transform; }
+    .hero-line1 { display: flex; align-items: baseline; justify-content: center; gap: 0.18em; line-height: 1; margin-bottom: -10px; }
+    .hero-hello, .hero-im { font-family: 'Syne', sans-serif; font-size: clamp(56px, 11vw, 140px); font-weight: 800; letter-spacing: -0.03em; color: #111; }
+    .hero-name { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 300; font-size: clamp(64px, 12.5vw, 160px); letter-spacing: -0.01em; color: #111; line-height: 1; display: block; margin-top: -0.05em; }
+    .hero-sub { margin-top: 28px; font-size: clamp(13px, 1.4vw, 16px); color: #888; letter-spacing: 0.08em; font-weight: 300; }
+    .hero-hint { position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%); font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.2em; color: #aaa; text-transform: uppercase; white-space: nowrap; }
+
+    /* ══════════════════════════════
+       SECTIONS COMMON
+    ══════════════════════════════ */
+    .section { position: relative; z-index: 2; padding: 120px 5vw; max-width: 1300px; margin: 0 auto; }
+    .section-rule { width: 100%; height: 1px; background: rgba(0,0,0,0.1); position: relative; z-index: 2; transition: background 0.8s; }
+    .section-eyebrow { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #aaa; margin-bottom: 56px; display: flex; align-items: center; gap: 16px; transition: color 0.8s; }
+    .section-eyebrow::after { content: ''; flex: 1; height: 1px; background: rgba(0,0,0,0.08); transition: background 0.8s; }
+
+    /* ══════════════════════════════
+       NEW: BENTO BOX SKILLS (完美平衡版)
+    ══════════════════════════════ */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-auto-rows: 240px;
+      gap: 24px; margin-top: 20px;
+    }
+    .bento-card {
+      background: #fff; border: 1px solid rgba(0,0,0,0.06); border-radius: 24px; padding: 32px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; overflow: hidden;
+      transition: transform 0.3s cubic-bezier(0.16,1,0.3,1), background 0.8s, border-color 0.8s;
+    }
+    .bento-card:hover { transform: translateY(-4px); }
+    /* 网格占比类名 */
+    .bento-col-2 { grid-column: span 2; }
+    .bento-col-3 { grid-column: span 3; }
+    .bento-row-2 { grid-row: span 2; }
+    
+    .bento-icon { font-family: 'Syne'; font-size: 32px; font-weight: 800; color: #111; transition: color 0.8s; }
+    body.dark-mode .bento-icon { color: #f7f6f2; }
+    .bento-title { font-family: 'Noto Sans SC', sans-serif; font-size: 22px; font-weight: 700; margin-bottom: 8px; color: #111; transition: color 0.8s;}
+    .bento-desc { font-size: 14px; line-height: 1.7; color: #666; font-weight: 300; transition: color 0.8s;}
+    
+    /* 进度条样式 */
+    .bento-progress-wrap { margin-top: 15px; }
+    .bento-bar-bg { width: 100%; height: 6px; background: rgba(0,0,0,0.05); border-radius: 10px; overflow: hidden; }
+    body.dark-mode .bento-bar-bg { background: rgba(255,255,255,0.05); }
+    .bento-bar-fill { height: 100%; background: #111; border-radius: 10px; }
+    body.dark-mode .bento-bar-fill { background: #f7f6f2; }
+    .bento-bar-label { display: flex; justify-content: space-between; font-family: 'DM Mono'; font-size: 10px; color: #888; margin-bottom: 6px; text-transform: uppercase;}
+    
+    /* 标签流 */
+    .bento-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+    .bento-tag { font-family: 'DM Mono', monospace; font-size: 10px; padding: 6px 12px; border-radius: 8px; background: #f7f6f2; color: #555; border: 1px solid rgba(0,0,0,0.05); text-transform: uppercase; transition: background 0.8s, color 0.8s; }
+
+    /* 巨型数字 */
+    .bento-huge-num { font-family: 'Syne'; font-size: 80px; font-weight: 800; line-height: 1; margin-bottom: 10px; color: #111; transition: color 0.8s;}
+    body.dark-mode .bento-huge-num { color: #f7f6f2; }
+
+    /* ══════════════════════════════
+       PROJECTS
+    ══════════════════════════════ */
+    .proj-list { display: flex; flex-direction: column; }
+    .proj-item { display: grid; grid-template-columns: 56px 1fr 48px; align-items: center; padding: 40px 0; border-bottom: 1px solid rgba(0,0,0,0.07); transition: background 0.3s, border-color 0.8s, padding 0.3s; border-radius: 8px; cursor: none; }
+    .proj-item:first-child { border-top: 1px solid rgba(0,0,0,0.07); }
+    .proj-item:hover { background: rgba(0,0,0,0.03); padding-left: 20px; }
+    .proj-n { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.2em; color: #bbb; align-self: flex-start; padding-top: 4px; }
+    .proj-info { padding: 0 16px; }
+    .proj-tag { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #aaa; margin-bottom: 10px; }
+    .proj-name { font-family: 'Syne', sans-serif; font-size: clamp(18px, 2.2vw, 28px); font-weight: 700; letter-spacing: -0.02em; margin-bottom: 10px; transition: color 0.8s; }
+    .proj-desc { font-size: 14px; line-height: 1.75; color: #888; font-weight: 300; pointer-events: none; transition: color 0.8s; }
+    .proj-arrow { color: #aaa; opacity: 0; transform: translate(-10px, 10px); transition: opacity 0.3s, transform 0.3s cubic-bezier(0.16,1,0.3,1), color 0.8s; }
+    .proj-item:hover .proj-arrow { opacity: 1; transform: translate(0,0); }
+
+    /* ══════════════════════════════
+       AWARDS
+    ══════════════════════════════ */
+    .awards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; perspective: 1500px; }
+    .award-card { background: #fff; border: 1px solid rgba(0,0,0,0.07); border-radius: 16px; padding: 28px; display: block; transform-style: preserve-3d; position: relative; }
+    .award-card .glare { position: absolute; inset: 0; border-radius: 16px; pointer-events: none; opacity: 0; z-index: 10; background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.8) 0%, transparent 60%); mix-blend-mode: overlay; }
+    .award-card .award-inner { transform-style: preserve-3d; transform: translateZ(40px); pointer-events: none; }
+    .award-img-box { width: 100%; aspect-ratio: 4/3; background: #f7f6f2; border-radius: 10px; border: 1px dashed rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 20px; pointer-events: none; }
+    .award-img-box img { width: 100%; height: 100%; object-fit: cover; border-radius: 9px; }
+    .award-level { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase; color: #aaa; margin-bottom: 8px; pointer-events: none; }
+    .award-name { font-size: 14px; font-weight: 500; color: #222; line-height: 1.5; pointer-events: none; }
+    .award-tag { display: inline-block; margin-top: 12px; font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.1em; padding: 4px 10px; border-radius: 6px; background: #f0ede6; color: #777; border: 1px solid rgba(0,0,0,0.06); pointer-events: none; }
+
+    /* ══════════════════════════════
+       VISUAL ARCHIVE (扩容16图 + 修复Bug)
+    ══════════════════════════════ */
+    .archive-section { padding: 60px 0 100px 0; overflow: hidden; position: relative; z-index: 2; }
+    .archive-track { display: flex; gap: 20px; width: max-content; margin-bottom: 20px; }
+    .archive-track.left { animation: marquee-left 80s linear infinite; } /* 增加了时长，保证速度舒适 */
+    .archive-track.right { animation: marquee-right 80s linear infinite; }
+    .archive-item { 
+      width: 300px; height: 200px; border-radius: 12px; background: #eaeaea; 
+      border: 1px solid rgba(0,0,0,0.05); overflow: hidden; flex-shrink: 0;
+      position: relative; display: flex; align-items: center; justify-content: center;
+    }
+    .archive-item img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(20%); transition: filter 0.4s; position: relative; z-index: 2; background: #eaeaea; }
+    .archive-item:hover img { filter: grayscale(0%); }
+    .archive-placeholder { font-family: 'DM Mono', monospace; font-size: 10px; color: #aaa; text-transform: uppercase; letter-spacing: 0.1em; position: absolute; z-index: 1;}
+    @keyframes marquee-left { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    @keyframes marquee-right { 0% { transform: translateX(-50%); } 100% { transform: translateX(0); } }
+
+    /* ══════════════════════════════
+       CONTACT
+    ══════════════════════════════ */
+    .decrypt { display: inline-block; min-width: 20px; font-family: inherit; }
+    .contact-big { font-family: 'Syne', sans-serif; font-size: clamp(56px, 9vw, 128px); font-weight: 800; letter-spacing: -0.04em; line-height: 0.9; margin-bottom: 60px; }
+    .contact-big .ghost { color: transparent; -webkit-text-stroke: 1.5px #ccc; display: block; transition: -webkit-text-stroke 0.8s;}
+    .contact-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+    .contact-cell { background: #111; padding: 44px 40px; display: block; position: relative; overflow: hidden; transition: background 0.3s; cursor: none; }
+    .contact-cell:hover { background: #222; }
+    .contact-cell-type { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: #666; margin-bottom: 14px; pointer-events: none; }
+    .contact-cell-val { font-size: 16px; font-weight: 500; color: #f7f6f2; word-break: break-all; pointer-events: none; }
+
+    footer { padding: 28px 5vw; display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 2;}
+    .footer-logo { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 800; letter-spacing: 0.04em; color: #aaa; }
+    .footer-copy { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.15em; color: #bbb; }
+
+    /* ══════════════════════════════
+       MODALS (修复弹窗Bug)
+    ══════════════════════════════ */
+    .modal-overlay { position: fixed; inset: 0; z-index: 9990; background: rgba(247, 246, 242, 0.85); backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: all 0.4s; }
+    .modal-overlay.active { opacity: 1; visibility: visible; }
+    .modal-content { background: #fff; width: 90%; max-width: 800px; max-height: 90vh; overflow-y: auto; padding: 50px; border: 1px solid rgba(0,0,0,0.05); border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.05); transform: translateY(30px) scale(0.98); transition: all 0.5s cubic-bezier(0.16,1,0.3,1); color:#111; }
+    .modal-overlay.active .modal-content { transform: translateY(0) scale(1); }
+    .modal-close { position: absolute; top: 24px; right: 24px; background: transparent; border: none; font-size: 32px; color: #aaa; transition: color 0.3s; }
+    .modal-close:hover { color: #111; }
+    
+    /* 修复：弹窗图片强制包含(contain)，且绝对隔离提示文字 */
+    .modal-img-box { position: relative; width: 100%; height: 350px; background: #f7f6f2; border-radius: 12px; margin-bottom: 30px; border: 1px dashed rgba(0,0,0,0.1); overflow: hidden; }
+    .modal-img-box img { width: 100%; height: 100%; object-fit: contain; position: relative; z-index: 2; display: none; }
+    #modalImgText { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #aaa; font-family: 'DM Mono', monospace; font-size: 11px; z-index: 1; }
+    
+    .modal-title { font-family: 'Syne', sans-serif; font-size: 32px; margin-bottom: 10px; font-weight: 800; letter-spacing: -0.02em; }
+    .modal-desc { font-size: 15px; line-height: 1.8; color: #666; font-weight: 300; margin-top: 20px; }
+    .modal-desc strong { color: #111; font-weight: 500; }
+
+    @media (max-width: 900px) {
+      .bento-grid { grid-template-columns: 1fr; grid-auto-rows: auto; }
+      .bento-col-2, .bento-col-3, .bento-row-2 { grid-column: span 1; grid-row: span 1; }
+      .awards-grid { grid-template-columns: repeat(2, 1fr); }
+      .contact-row { grid-template-columns: 1fr; gap: 2px; }
+      .proj-item { grid-template-columns: 40px 1fr; }
+      .proj-arrow { display: none; }
+      #hover-img-reveal { display: none; }
+      .magnetic { transform: none !important; }
+      .award-card { transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="aurora-bg"></div>
+  <div class="spotlight" id="spotlight"></div>
+
+  <div class="custom-scrollbar"><div class="scroll-thumb" id="scrollThumb"></div></div>
+  <div class="toast" id="toast">已复制到剪贴板</div>
+  <div id="hover-img-reveal"></div>
+  <div id="blob"><span id="blob-text"></span></div>
+  <div id="dot"></div>
+
+  <nav>
+    <div class="nav-logo reveal decrypt" data-blob="BINGHAO">BINGHAO.</div>
+    <div class="nav-center reveal">
+      <a href="#about" class="magnetic" data-blob="GO">框架</a>
+      <a href="#projects" class="magnetic" data-blob="GO">实战</a>
+      <a href="#awards" class="magnetic" data-blob="GO">荣誉</a>
+      <a href="#contact" class="magnetic" data-blob="GO">联系</a>
+    </div>
+    <div class="nav-right reveal">
+      <div class="status-group"><span class="status-dot"></span><span>AVAIL</span></div>
+      <span class="time-display" id="localTime">00:00:00</span>
+    </div>
+  </nav>
+
+  <section id="hero">
+    <div class="hero-title-wrap reveal" id="heroTilt">
+      <div class="hero-line1">
+        <span class="hero-hello">HELLO,</span>
+        <span class="hero-im">I'M</span>
+      </div>
+      <span class="hero-name">陈柄豪</span>
+    </div>
+    <p class="hero-sub reveal">洛阳科技职业学院 &nbsp;/&nbsp; 市场营销 01 班班长 &nbsp;/&nbsp; 数字营销 &nbsp;&amp;&nbsp; 游戏企划</p>
+    <p class="hero-hint reveal">移动鼠标开始探索 · 向下滚动查看更多</p>
+  </section>
+
+  <div class="section-rule"></div>
+
+  <section id="about">
+    <div class="section">
+      <p class="section-eyebrow decrypt">01 — 核心框架与技术栈</p>
+      
+      <div class="bento-grid reveal">
+        <div class="bento-card bento-col-2 magnetic">
+          <div>
+            <div class="bento-icon">Mk.</div>
+            <h3 class="bento-title">数字营销核心</h3>
+            <p class="bento-desc">精通 STP 市场定位法则，擅长受众画像分析与竞品切入点挖掘，不依靠直觉，用底层逻辑驱动内容战略。</p>
+          </div>
+          <div class="bento-tags">
+            <span class="bento-tag">STP 理论</span>
+            <span class="bento-tag">小红书/抖音矩阵</span>
+            <span class="bento-tag">市场调研</span>
+          </div>
+        </div>
+
+        <div class="bento-card bento-col-2 bento-row-2 magnetic">
+          <div>
+            <div class="bento-icon">Gm.</div>
+            <h3 class="bento-title">游戏企划设计</h3>
+            <p class="bento-desc">跨界探索人工智能与游戏开发。独立主导概念战术 FPS《先锋前线》企划，完成 52 个核心交互分镜，展现降维打击的逻辑架构能力。</p>
+          </div>
+          <div style="margin-top: 40px;">
+            <div class="bento-progress-wrap">
+              <div class="bento-bar-label"><span>伪3D渲染引擎理解</span><span>85%</span></div>
+              <div class="bento-bar-bg"><div class="bento-bar-fill" style="width: 85%;"></div></div>
+            </div>
+            <div class="bento-progress-wrap" style="margin-top: 15px;">
+              <div class="bento-bar-label"><span>系统交互逻辑设计</span><span>95%</span></div>
+              <div class="bento-bar-bg"><div class="bento-bar-fill" style="width: 95%;"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bento-card magnetic" style="align-items: center; justify-content: center; text-align: center;">
+          <div class="bento-huge-num">3+</div>
+          <p class="bento-desc">国家级/省级奖项<br>荣誉背书</p>
+        </div>
+
+        <div class="bento-card magnetic">
+          <div class="bento-icon" style="font-size: 24px;">Ld.</div>
+          <h3 class="bento-title" style="font-size: 18px;">团队领导力</h3>
+          <p class="bento-desc" style="font-size: 13px;">现任营销班长，竞赛核心队长，统筹进度与路演答辩。</p>
+        </div>
+
+        <div class="bento-card bento-col-3 magnetic" style="flex-direction: row; align-items: center; justify-content: space-between;">
+          <div style="max-width: 65%;">
+            <div class="bento-icon">Vs.</div>
+            <h3 class="bento-title">视觉化转化能力</h3>
+            <p class="bento-desc">熟练运用 PR、剪映、Figma 等工具，将枯燥的商业报告转化为极具传播力的短视频与动效路演 PPT。</p>
+          </div>
+          <div class="bento-tags" style="flex-direction: column; width: 25%;">
+            <span class="bento-tag" style="text-align: center;">Premiere Pro</span>
+            <span class="bento-tag" style="text-align: center;">JianYing Pro</span>
+            <span class="bento-tag" style="text-align: center;">Figma UI</span>
+          </div>
+        </div>
+
+        <div class="bento-card magnetic" style="align-items: center; justify-content: center; text-align: center;">
+          <div class="bento-huge-num" style="font-size: 50px;">01</div>
+          <p class="bento-desc" style="font-size: 12px;">始终保持 Day 1 的<br>极客学习心态</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-rule"></div>
+
+  <section id="projects">
+    <div class="section">
+      <p class="section-eyebrow decrypt">02 — 精选实战</p>
+      <div class="proj-list">
+        <div class="proj-item reveal hover-proj" data-blob="详情" data-img="luoyichun_detail.jpg" onclick="openModal('luoyichun')">
+          <span class="proj-n">01</span>
+          <div class="proj-info">
+            <p class="proj-tag">数字营销 · 队长</p>
+            <h3 class="proj-name">洛邑春数字营销策划案</h3>
+            <p class="proj-desc">主导全案策划并负责多平台传播矩阵，斩获全国高校商业精英挑战赛国家级奖项。</p>
+          </div>
+          <div class="proj-arrow"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></div>
+        </div>
+        <div class="proj-item reveal hover-proj" data-blob="详情" data-img="xianfeng_detail.jpg" onclick="openModal('xianfeng')">
+          <span class="proj-n">02</span>
+          <div class="proj-info">
+            <p class="proj-tag">游戏企划 · 独立制作</p>
+            <h3 class="proj-name">《先锋前线》战术 FPS 概念设计</h3>
+            <p class="proj-desc">独立开发伪 3D 渲染引擎，输出 52 个游戏镜头的分镜脚本与概念设计文档。</p>
+          </div>
+          <div class="proj-arrow"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></div>
+        </div>
+        <div class="proj-item reveal hover-proj" data-blob="详情" data-img="lingbao_detail.jpg" onclick="openModal('lingbao')">
+          <span class="proj-n">03</span>
+          <div class="proj-info">
+            <p class="proj-tag">新媒体运营 · 调研</p>
+            <h3 class="proj-name">灵宝苹果新媒体营销报告</h3>
+            <p class="proj-desc">制定针对性社交媒体传播与年轻化战略，助力传统农业品牌实现破圈传播。</p>
+          </div>
+          <div class="proj-arrow"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="section-rule"></div>
+
+  <section id="awards">
+    <div class="section">
+      <p class="section-eyebrow decrypt">03 — 高光时刻</p>
+      <div class="awards-grid">
+        <div class="award-card reveal" data-blob="奖项"><div class="glare"></div><div class="award-inner"><div class="award-img-box"><img src="cert1.jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="placeholder" style="display:none">cert1.jpg</div></div><p class="award-level">全国级</p><p class="award-name">全国高校商业精英挑战赛<br>创新创业竞赛</p><span class="award-tag">全国总决赛二等奖</span></div></div>
+        <div class="award-card reveal" data-blob="奖项"><div class="glare"></div><div class="award-inner"><div class="award-img-box"><img src="cert2.jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="placeholder" style="display:none">cert2.jpg</div></div><p class="award-level">省级</p><p class="award-name">河南省"文明风采"竞赛<br>（模拟法庭）</p><span class="award-tag">省级壹等奖</span></div></div>
+        <div class="award-card reveal" data-blob="奖项"><div class="glare"></div><div class="award-inner"><div class="award-img-box"><img src="cert3.jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="placeholder" style="display:none">cert3.jpg</div></div><p class="award-level">校级</p><p class="award-name">"一专业一赛事"<br>市场营销技能竞赛</p><span class="award-tag">校级二等奖</span></div></div>
+        <div class="award-card reveal" data-blob="聘书"><div class="glare"></div><div class="award-inner"><div class="award-img-box"><img src="cert4.jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="placeholder" style="display:none">cert4.jpg</div></div><p class="award-level">特聘</p><p class="award-name">SC 教学改革<br>学生体验官</p><span class="award-tag">洛阳科技职业学院特聘</span></div></div>
+        <div class="award-card reveal" data-blob="荣誉"><div class="glare"></div><div class="award-inner"><div class="award-img-box"><img src="cert5.jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="placeholder" style="display:none">cert5.jpg</div></div><p class="award-level">校级</p><p class="award-name">鲁班书院 2025–2026<br>优秀学生干部</p><span class="award-tag">校级荣誉</span></div></div>
+        <div class="award-card reveal" data-blob="奖项"><div class="glare"></div><div class="award-inner"><div class="award-img-box"><img src="cert6.jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="placeholder" style="display:none">cert6.jpg</div></div><p class="award-level">赛区</p><p class="award-name">高校实验室安全<br>知识与技能大赛</p><span class="award-tag">经管赛区优秀奖</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="archive-section reveal">
+    <p class="section-eyebrow decrypt" style="padding: 0 5vw; max-width: 1300px; margin: 0 auto 40px;">04 — 视觉碎片档案</p>
+    
+    <div class="archive-track left">
+      <div class="archive-item"><img src="archive1.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive1.jpg</span></div>
+      <div class="archive-item"><img src="archive2.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive2.jpg</span></div>
+      <div class="archive-item"><img src="archive3.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive3.jpg</span></div>
+      <div class="archive-item"><img src="archive4.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive4.jpg</span></div>
+      <div class="archive-item"><img src="archive5.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive5.jpg</span></div>
+      <div class="archive-item"><img src="archive6.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive6.jpg</span></div>
+      <div class="archive-item"><img src="archive7.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive7.jpg</span></div>
+      <div class="archive-item"><img src="archive8.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive8.jpg</span></div>
+      <div class="archive-item"><img src="archive1.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive1.jpg</span></div>
+      <div class="archive-item"><img src="archive2.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive2.jpg</span></div>
+      <div class="archive-item"><img src="archive3.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive3.jpg</span></div>
+      <div class="archive-item"><img src="archive4.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive4.jpg</span></div>
+      <div class="archive-item"><img src="archive5.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive5.jpg</span></div>
+      <div class="archive-item"><img src="archive6.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive6.jpg</span></div>
+      <div class="archive-item"><img src="archive7.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive7.jpg</span></div>
+      <div class="archive-item"><img src="archive8.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive8.jpg</span></div>
+    </div>
+    
+    <div class="archive-track right">
+      <div class="archive-item"><img src="archive9.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive9.jpg</span></div>
+      <div class="archive-item"><img src="archive10.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive10.jpg</span></div>
+      <div class="archive-item"><img src="archive11.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive11.jpg</span></div>
+      <div class="archive-item"><img src="archive12.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive12.jpg</span></div>
+      <div class="archive-item"><img src="archive13.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive13.jpg</span></div>
+      <div class="archive-item"><img src="archive14.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive14.jpg</span></div>
+      <div class="archive-item"><img src="archive15.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive15.jpg</span></div>
+      <div class="archive-item"><img src="archive16.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive16.jpg</span></div>
+      <div class="archive-item"><img src="archive9.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive9.jpg</span></div>
+      <div class="archive-item"><img src="archive10.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive10.jpg</span></div>
+      <div class="archive-item"><img src="archive11.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive11.jpg</span></div>
+      <div class="archive-item"><img src="archive12.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive12.jpg</span></div>
+      <div class="archive-item"><img src="archive13.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive13.jpg</span></div>
+      <div class="archive-item"><img src="archive14.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive14.jpg</span></div>
+      <div class="archive-item"><img src="archive15.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive15.jpg</span></div>
+      <div class="archive-item"><img src="archive16.jpg" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'"><span class="archive-placeholder">archive16.jpg</span></div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="section" style="padding-top: 40px;">
+      <p class="section-eyebrow decrypt">05 — 取得联系</p>
+      <h2 class="contact-big reveal decrypt">LET'S<span class="ghost decrypt">CONNECT.</span></h2>
+      <div class="contact-row">
+        <div class="contact-cell reveal magnetic" data-blob="复制" onclick="copyToClipboard('2627577649@qq.com', '邮箱已复制')">
+          <p class="contact-cell-type">邮件 / Email</p>
+          <p class="contact-cell-val">2627577649@qq.com</p>
+        </div>
+        <div class="contact-cell reveal magnetic" data-blob="扫码" onclick="openWechatModal()">
+          <p class="contact-cell-type">微信 / WeChat</p>
+          <p class="contact-cell-val">Kiss_xcj</p>
+        </div>
+        <a href="https://github.com/Asenlyf" target="_blank" class="contact-cell reveal magnetic" data-blob="访问">
+          <p class="contact-cell-type">代码库 / GitHub</p>
+          <p class="contact-cell-val">@Asenlyf</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="modal-overlay" id="projectModal" onclick="closeModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeModal(event)" data-blob="关闭">×</button>
+      
+      <div class="modal-img-box">
+        <img id="modalImg" src="">
+        <div id="modalImgText">放入详情图片显示</div>
+      </div>
+
+      <p class="award-tag" id="modalRole" style="margin-top:0; margin-bottom:15px;"></p>
+      <h2 id="modalTitle" class="modal-title">标题</h2>
+      <div id="modalDesc" class="modal-desc"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="wechatModal" onclick="closeWechatModal(event)">
+    <div class="modal-content" style="max-width: 400px; text-align: center; padding: 40px;" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeWechatModal(event)" data-blob="关闭">×</button>
+      <h2 class="modal-title" style="font-size: 24px; margin-bottom: 20px;">添加微信</h2>
+      
+      <div class="modal-img-box" style="height: 260px; margin-bottom: 20px; background: transparent; border: none;">
+        <img src="wechat_qr.jpg" id="wechatImg" alt="微信二维码" style="display: block; width: 100%; height: 100%; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.08);" onerror="this.style.display='none';document.getElementById('wechatPlaceholder').style.display='flex'">
+        <div id="wechatPlaceholder" style="display: none; position: absolute; inset: 0; background: #f7f6f2; border-radius: 8px; border: 1px dashed rgba(0,0,0,0.1); align-items: center; justify-content: center; color: #aaa; font-size: 11px; font-family: 'DM Mono', monospace; z-index: 1;">放入 wechat_qr.jpg</div>
+      </div>
+      
+      <p style="font-size: 18px; font-weight: 500; margin-bottom: 24px; font-family: 'DM Mono', monospace;">ID: Kiss_xcj</p>
+      <div class="chip filled" style="cursor: none; display: inline-block;" data-blob="复制" onclick="copyToClipboard('Kiss_xcj', '微信号已复制！')">一键复制微信号</div>
+    </div>
+  </div>
+
+  <footer>
+    <span class="footer-logo">BINGHAO.</span>
+    <span class="footer-copy">&copy; 2026 陈柄豪 — All rights reserved</span>
+  </footer>
+
+  <script>
+    /* =========================================================
+       0. 战术解密引擎 
+       ========================================================= */
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
+    function scrambleText(el) {
+      if (!el.dataset.original) el.dataset.original = el.innerText;
+      const original = el.dataset.original;
+      let iteration = 0; clearInterval(el.scrambleInterval);
+      el.scrambleInterval = setInterval(() => {
+        el.innerText = original.split("").map((char, index) => {
+          if (index < iteration) return original[index];
+          if (char === " ") return " ";
+          return chars[Math.floor(Math.random() * chars.length)];
+        }).join("");
+        if (iteration >= original.length) { clearInterval(el.scrambleInterval); el.innerText = original; }
+        iteration += 1 / 3;
+      }, 30);
+    }
+    document.querySelectorAll('.decrypt').forEach(el => {
+      ScrollTrigger.create({ trigger: el, start: "top 90%", onEnter: () => scrambleText(el) });
+      if(el.classList.contains('nav-logo')) el.addEventListener('mouseenter', () => scrambleText(el));
+    });
+
+    /* =========================================================
+       1. 实时时钟
+       ========================================================= */
+    function updateTime() {
+      document.getElementById('localTime').innerText = new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute:'2-digit', second:'2-digit' }) + ' CST';
+    }
+    setInterval(updateTime, 1000); updateTime(); 
+
+    /* =========================================================
+       2. 顺滑滚动 & 滚动条
+       ========================================================= */
+    const lenis = new Lenis({ duration: 1.2, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
+    function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+    requestAnimationFrame(raf);
+    gsap.registerPlugin(ScrollTrigger);
+    lenis.on('scroll', (e) => {
+      ScrollTrigger.update();
+      document.getElementById('scrollThumb').style.height = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight) * 100) + '%';
+    });
+    gsap.ticker.add((time)=>{ lenis.raf(time * 1000) }); gsap.ticker.lagSmoothing(0);
+
+    /* =========================================================
+       3. 修复点：光影切换回到实战项目
+       ========================================================= */
+    ScrollTrigger.create({
+      trigger: "#projects",
+      start: "top 45%", end: "bottom 55%",
+      onEnter: () => document.body.classList.add('dark-mode'),
+      onLeave: () => document.body.classList.remove('dark-mode'),
+      onEnterBack: () => document.body.classList.add('dark-mode'),
+      onLeaveBack: () => document.body.classList.remove('dark-mode'),
+    });
+
+    /* =========================================================
+       4. 图片跟随 & 光标引擎
+       ========================================================= */
+    const hoverImgReveal = document.getElementById('hover-img-reveal');
+    const hoverX = gsap.quickTo(hoverImgReveal, "left", {duration: 0.6, ease: "power3"}), hoverY = gsap.quickTo(hoverImgReveal, "top", {duration: 0.6, ease: "power3"});
+    document.querySelectorAll('.hover-proj').forEach(el => {
+      el.addEventListener('mouseenter', (e) => { hoverImgReveal.style.backgroundImage = `url(${el.getAttribute('data-img')})`; hoverImgReveal.classList.add('show'); });
+      el.addEventListener('mousemove', (e) => { hoverX(e.clientX); hoverY(e.clientY); });
+      el.addEventListener('mouseleave', () => hoverImgReveal.classList.remove('show'));
+    });
+
+    const blob = document.getElementById('blob'), blobText = document.getElementById('blob-text'), dot = document.getElementById('dot'), spotlight = document.getElementById('spotlight'); 
+    const blobX = gsap.quickTo(blob, 'left', { duration: 0.15, ease: 'power2.out' }), blobY = gsap.quickTo(blob, 'top',  { duration: 0.15, ease: 'power2.out' });
+    const dotX = gsap.quickTo(dot, 'left', { duration: 0.05, ease: 'power2.out' }), dotY = gsap.quickTo(dot, 'top',  { duration: 0.05, ease: 'power2.out' });
+    window.addEventListener('mousemove', e => {
+      blobX(e.clientX); blobY(e.clientY); dotX(e.clientX); dotY(e.clientY);
+      spotlight.style.setProperty('--x', e.clientX + 'px'); spotlight.style.setProperty('--y', e.clientY + 'px');
+    });
+    document.querySelectorAll('[data-blob]').forEach(el => {
+      el.addEventListener('mouseenter', () => { blobText.textContent = el.getAttribute('data-blob'); blob.classList.add('active'); });
+      el.addEventListener('mouseleave', () => { blob.classList.remove('active'); blobText.textContent = ''; });
+    });
+
+    if (window.matchMedia("(pointer: fine)").matches) {
+      document.querySelectorAll('.magnetic').forEach(elem => {
+        elem.addEventListener('mousemove', e => {
+          const rect = elem.getBoundingClientRect();
+          gsap.to(elem, { x: (e.clientX - rect.left - rect.width / 2) * 0.1, y: (e.clientY - rect.top - rect.height / 2) * 0.1, duration: 0.3, ease: 'power2.out' });
+        });
+        elem.addEventListener('mouseleave', () => gsap.to(elem, { x: 0, y: 0, duration: 0.5, ease: 'power2.out' }));
+      });
+      document.querySelectorAll('.award-card').forEach(card => {
+        const glare = card.querySelector('.glare');
+        card.addEventListener('mousemove', e => {
+          const rect = card.getBoundingClientRect();
+          gsap.to(card, { rotationX: ((e.clientY - rect.top) / rect.height - 0.5) * -30, rotationY: ((e.clientX - rect.left) / rect.width - 0.5) * 30, scale: 1.03, boxShadow: '0 30px 50px rgba(0,0,0,0.15)', duration: 0.4, ease: 'power2.out', transformPerspective: 1000 });
+          gsap.to(glare, { opacity: 1, background: `radial-gradient(circle at ${(e.clientX - rect.left)/rect.width*100}% ${(e.clientY - rect.top)/rect.height*100}%, rgba(255,255,255,0.8) 0%, transparent 60%)`, duration: 0.1 });
+        });
+        card.addEventListener('mouseleave', () => {
+          gsap.to(card, { rotationX: 0, rotationY: 0, scale: 1, boxShadow: '0 0px 0px rgba(0,0,0,0)', duration: 0.6, ease: 'power2.out' });
+          gsap.to(glare, { opacity: 0, duration: 0.6 });
+        });
+      });
+    }
+
+    const heroTilt = document.getElementById('heroTilt');
+    window.addEventListener('mousemove', e => gsap.to(heroTilt, { rotation: ((e.clientX / window.innerWidth) * 2 - 1) * 4, duration: 0.6, ease: 'power2.out' }));
+    document.addEventListener('mouseleave', () => gsap.to(heroTilt, { rotation: 0, duration: 1, ease: 'power3.out' }));
+
+    /* =========================================================
+       5. 复制与弹窗逻辑
+       ========================================================= */
+    function copyToClipboard(text, msg) { navigator.clipboard.writeText(text).then(() => { const toast = document.getElementById('toast'); toast.innerText = msg; toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 2000); }); }
+    
+    const projectData = { 
+      'luoyichun': { title: '洛邑春数字营销全案策划', role: '队长', imgSrc: 'luoyichun_detail.jpg', desc: '主导前期受众画像与 STP 市场定位，统筹视频创作，构建传播矩阵。' }, 
+      'xianfeng': { title: '《先锋前线》概念设计', role: '制作人', imgSrc: 'xianfeng_detail.jpg', desc: '独立开发伪 3D 渲染引擎逻辑，包揽 52 个镜头分镜脚本设计。' }, 
+      'lingbao': { title: '灵宝苹果新媒体营销', role: '调研员', imgSrc: 'lingbao_detail.jpg', desc: '输出针对性新媒体矩阵运营策略。' } 
+    };
+    
+    function openModal(id) { 
+      document.getElementById('modalTitle').innerText = projectData[id].title; 
+      document.getElementById('modalRole').innerText = projectData[id].role; 
+      document.getElementById('modalDesc').innerText = projectData[id].desc; 
+      const img = document.getElementById('modalImg'); 
+      const text = document.getElementById('modalImgText');
+      img.src = projectData[id].imgSrc; 
+      img.style.display = 'block'; 
+      
+      // 成功加载图片时隐藏提示文字
+      img.onload = function() { text.style.display = 'none'; };
+      // 加载失败时隐藏图片显示提示
+      img.onerror = function() { this.style.display = 'none'; text.style.display = 'flex'; };
+      
+      document.getElementById('projectModal').classList.add('active'); 
+      lenis.stop(); 
+    }
+    
+    function closeModal(e) { if(e) e.stopPropagation(); document.getElementById('projectModal').classList.remove('active'); lenis.start(); }
+    
+    // 微信二维码初始化
+    document.getElementById('wechatImg').onload = function() { document.getElementById('wechatPlaceholder').style.display = 'none'; };
+    
+    function openWechatModal() { document.getElementById('wechatModal').classList.add('active'); lenis.stop(); }
+    function closeWechatModal(e) { if(e) e.stopPropagation(); document.getElementById('wechatModal').classList.remove('active'); lenis.start(); }
+
+    gsap.set('.reveal:not(.decrypt)', { opacity: 0, y: 30 });
+    document.querySelectorAll('.reveal:not(.decrypt)').forEach((el) => { ScrollTrigger.create({ trigger: el, start: 'top 85%', onEnter: () => gsap.to(el, { opacity: 1, y: 0, duration: 1, ease: 'power3.out' }) }); });
+    window.addEventListener('load', () => {
+      gsap.to('#hero .reveal', { opacity: 1, y: 0, duration: 1.1, stagger: 0.15, ease: 'power4.out', delay: 0.1 });
+      gsap.to('nav .reveal', { opacity: 1, y: 0, duration: 0.8, stagger: 0.08, ease: 'power3.out', delay: 0.05 });
+    });
+  </script>
+</body>
+</html>
